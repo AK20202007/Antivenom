@@ -65,10 +65,15 @@ jobs:
       # Dependency CVEs. langchain 1.3.2 shipped PYSEC-2026-2192, and a
       # transitive downgrade would silently reintroduce it, so this gates
       # rather than warns.
+      #
+      # CVE-2026-137940 is a crash in Pillow's ImageMath when an integer image is
+      # divided by -1. Neither the engine nor anything it installs imports
+      # ImageMath, and no fixed Pillow is on PyPI yet. Remove the ignore once
+      # Pillow 13.1.0, which carries the fix, is released.
       - name: Audit dependencies
         run: |
           uv pip install pip-audit
-          .venv/bin/pip-audit --progress-spinner off
+          .venv/bin/pip-audit --progress-spinner off --ignore-vuln CVE-2026-137940
 
       - name: Lint
         run: .venv/bin/ruff check .
